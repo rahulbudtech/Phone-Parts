@@ -35,17 +35,55 @@ function validateEmail(email: string): string {
 function validatePhone(phone: string): string {
   const trimmed = phone.trim();
   if (!trimmed) return "Enter a phone number";
+
   if (!/^[\d\s+\-()]+$/.test(trimmed)) {
     return "Enter a valid phone number (digits only)";
   }
-  const digits = trimmed.replace(/\D/g, "");
+
+  const clean = trimmed.replace(/[\s\-()]/g, "");
+  const digits = clean.replace(/\D/g, "");
+
   if (digits.length < 8) {
-    return "Phone number must have at least 8 digits";
+    return "Phone number is too short (min 8 digits)";
   }
   if (digits.length > 15) {
     return "Phone number cannot exceed 15 digits";
   }
-  return "";
+
+  // International format starting with +
+  if (clean.startsWith("+")) {
+    if (clean.startsWith("+64")) {
+      const after64 = clean.slice(3);
+      if (!/^[2346798]\d{7,9}$/.test(after64)) {
+        return "Enter a valid NZ phone number (e.g. +64 21 123 4567 or +64 3 242 0424)";
+      }
+    }
+    return "";
+  }
+
+  // Standard NZ format starting with 0 (mobile 02X, landline 03/04/06/07/09, toll-free 0800/0508)
+  if (clean.startsWith("0")) {
+    if (!/^0(2\d{7,9}|[34679]\d{7}|800\d{6,7}|508\d{6,7})$/.test(clean)) {
+      return "Enter a valid NZ phone number (e.g. 021 123 4567 or 03 242 0424)";
+    }
+    return "";
+  }
+
+  // NZ country code without +
+  if (clean.startsWith("64")) {
+    const after64 = clean.slice(2);
+    if (!/^[2346798]\d{7,9}$/.test(after64)) {
+      return "Enter a valid NZ phone number (e.g. +64 21 123 4567)";
+    }
+    return "";
+  }
+
+  // Local 7-8 digit NZ numbers
+  if (/^[2-9]\d{6,7}$/.test(clean)) {
+    return "";
+  }
+
+  return "Enter a valid NZ phone number (e.g. 021 123 4567 or 03 242 0424)";
 }
 
 export default function RepairRequestForm() {
@@ -417,7 +455,7 @@ export default function RepairRequestForm() {
                         setErrors((prev) => ({ ...prev, phone: validatePhone(val) }));
                       }
                     }}
-                    placeholder="E.g., 021 123 4567" 
+                    placeholder="E.g. 021 123 4567 or 03 242 0424" 
                     className={`w-full bg-white text-gray-700 text-base py-3 px-4 rounded-md outline-none focus:ring-2 focus:ring-[#007aff] ${errors.phone ? 'border-2 border-[#00aaff]' : ''}`} 
                   />
                   {errors.phone && <span className="text-[#00aaff] text-[13px] font-medium">{errors.phone}</span>}
