@@ -1,0 +1,8 @@
+# Block direct download of any config / env / secret files in this folder
+<FilesMatch "(?i)^(zoho-config|.*config|.*secret.*|.*\.env).*\.php$">
+  Require all denied
+</FilesMatch>
+
+<FilesMatch "(?i)\.(env|ini|log|json)$">
+  Require all denied
+</FilesMatch>

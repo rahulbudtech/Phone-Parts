@@ -36,6 +36,11 @@ yarn-error.log*
 .env*
 !.env.example
 
+# Zoho secrets — never commit the real server config
+/zoho-config.php
+/private/zoho-config.php
+/public/api/zoho-config.php
+
 # vercel
 .vercel
 
